@@ -14,7 +14,9 @@ for (const match of css.matchAll(/url\('(assets\/[^']+\.woff2)'\)/g)) {
 html = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>');
 html = html.replace('<script src="menu.js" defer></script>', '');
 html = html.replace('</body>', () => '<script>' + script + '</script></body>');
-html = html.replace('src="assets/snack-break.webp"', 'src="' + await toData('assets/snack-break.webp', 'image/webp') + '"');
+for (const match of html.matchAll(/src="(assets\/[^"]+\.(png|webp))"/g)) {
+  html = html.replace(match[0], 'src="' + await toData(match[1], 'image/' + match[2]) + '"');
+}
 const license = await read('assets/DM-Sans-LICENSE.txt');
 html = html.replace('</html>', () => '<!-- Bundled font license\n' + license + '\n-->\n</html>');
 await mkdir(new URL('review-output/', root), { recursive: true });
