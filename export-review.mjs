@@ -14,7 +14,7 @@ for (const match of css.matchAll(/url\('(assets\/[^']+\.woff2)'\)/g)) {
 html = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>');
 html = html.replace('<script src="menu.js" defer></script>', '');
 html = html.replace('</body>', () => '<script>' + script + '</script></body>');
-for (const match of html.matchAll(/(src|srcset)="(assets\/[^"]+\.(png|webp))"/g)) {
+for (const match of html.matchAll(/(src|srcset|href|data-frames)="(assets\/[^"]+\.(png|webp))"/g)) {
   html = html.replace(match[0], match[1] + '="' + await toData(match[2], 'image/' + match[3]) + '"');
 }
 const license = await read('assets/DM-Sans-LICENSE.txt');

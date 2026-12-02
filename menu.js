@@ -75,3 +75,46 @@ document.querySelectorAll('.still img').forEach(image => {
   if (image.complete && !image.naturalWidth) hideBrokenImage();
 });
 
+async function animateTabIcon() {
+  const icon = document.querySelector('link[rel="icon"]');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  if (!icon || !motion.matches) return;
+  if (location.protocol === 'file:' && !icon.dataset.frames.startsWith('data:')) return;
+
+  const still = icon.href;
+  const strip = new Image();
+  strip.src = icon.dataset.frames;
+  try {
+    await strip.decode();
+  } catch {
+    return;
+  }
+
+  const size = strip.naturalHeight;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const frames = [];
+  for (let x = 0; x < strip.naturalWidth; x += size) {
+    context.clearRect(0, 0, size, size);
+    context.drawImage(strip, x, 0, size, size, 0, 0, size, size);
+    frames.push(canvas.toDataURL());
+  }
+
+  // Match the menu emote's two spins at 80 ms per frame.
+  const started = performance.now();
+  function draw() {
+    const step = Math.floor((performance.now() - started) / 80);
+    if (document.hidden || !motion.matches || step >= frames.length * 2) {
+      icon.href = still;
+      return;
+    }
+    icon.href = frames[step % frames.length];
+    setTimeout(draw, 80 - ((performance.now() - started) % 80));
+  }
+  draw();
+}
+
+animateTabIcon();
+
