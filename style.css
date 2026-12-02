@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0}a{color:inherit}a,button{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:3px solid #1566a4;outline-offset:5px}button{font:inherit;color:inherit;cursor:pointer}
 .wrap{width:min(90%,76rem);margin:auto}.mast{display:flex;align-items:center;justify-content:space-between;min-height:5rem;border-bottom:1px solid var(--line);gap:1rem}
 .wordmark{display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;font:bold italic 2.05rem/.95 Georgia,serif;letter-spacing:-.085em}.wordstar{font:1.1rem Georgia;color:#af4466;align-self:flex-start}
-.brand-emote{width:2.5rem;height:2.5rem;object-fit:contain;flex:none}
+.brand-picture{display:flex;flex:none}.brand-emote{display:block;width:2.5rem;height:2.5rem;object-fit:contain;flex:none}
 nav,.footer>div,.actions{display:flex;align-items:center;gap:1.9rem}nav a,.footer a{font-size:.94rem;font-weight:bold;text-decoration:none;padding:.75rem 0}nav a:hover,.footer a:hover,.textlink:hover{text-decoration:underline}.discord-mini{border:1.5px solid var(--ink);border-radius:3rem;padding:.55rem 1.2rem;background:#e6e9ff}
 .hero{display:grid;grid-template-columns:1fr .96fr;align-items:center;gap:5%;padding:4.6rem 0 5rem}.kicker,.game,.duration{font-family:"Courier New",monospace;font-size:.81rem;font-weight:700;letter-spacing:.09em}.kicker{display:flex;align-items:center;gap:.55rem}.kicker>span{font-size:1.5rem;color:#8d3150;line-height:1}
 h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,"Times New Roman",serif}h1{font-size:clamp(4.1rem,7.1vw,6.9rem);letter-spacing:-.08em;line-height:.92;margin:1.25rem 0 1.5rem}
