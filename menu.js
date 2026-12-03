@@ -1,22 +1,16 @@
 const screen = document.querySelector('.screen');
 const mount = document.getElementById('twitch-player');
 const cover = document.querySelector('.stream-cover');
-const offlineSticker = cover.querySelector('.offline-sticker');
-const action = cover.querySelector('.cover-action');
 const state = document.getElementById('stream-state');
 let sdk;
 let player;
 let revision = 0;
 
 function drawScreen(mode) {
-  const showPlayer = mode === 'online' || mode === 'ready';
-  const offline = mode === 'offline';
-  mount.inert = !showPlayer;
-  cover.hidden = showPlayer;
-  offlineSticker.hidden = !offline;
-  action.textContent = offline ? 'Watch the clips' : 'Watch on Twitch';
-  cover.href = offline ? '#clips' : 'https://www.twitch.tv/crunchyfryx';
-  state.textContent = offline ? 'Crunchy is offline' : mode === 'online' ? 'Crunchy is live' : 'crunchyfryx';
+  const fallback = mode === 'fallback';
+  mount.inert = fallback;
+  cover.hidden = !fallback;
+  state.textContent = mode === 'offline' ? 'Crunchy is offline' : mode === 'online' ? 'Crunchy is live' : 'crunchyfryx';
 }
 
 function loadTwitch() {
@@ -44,18 +38,18 @@ async function resizePlayer() {
     if (revision !== request) return;
     const current = new Twitch.Player(mount.id, {
       channel: 'crunchyfryx', parent: [location.hostname],
-      width: '100%', height: '100%', autoplay: false, muted: true
+      width: '100%', height: '100%', autoplay: true, muted: true
     });
     player = current;
-    let reported = false;
-    current.addEventListener(Twitch.Player.READY, () => {
-      if (current === player && !reported) drawScreen('ready');
-    });
+    drawScreen('ready');
+    let previousMode;
     for (const [event, mode] of [[Twitch.Player.ONLINE, 'online'], [Twitch.Player.OFFLINE, 'offline']]) {
       current.addEventListener(event, () => {
         if (current !== player) return;
-        reported = true;
+        const wentLive = previousMode === 'offline' && mode === 'online';
+        previousMode = mode;
         drawScreen(mode);
+        if (wentLive) current.play();
       });
     }
     const frame = mount.querySelector('iframe');

@@ -11,8 +11,8 @@ let css = await read('style.css');
 for (const match of css.matchAll(/url\('(assets\/[^']+\.woff2)'\)/g)) {
   css = css.replace(match[1], await toData(match[1], 'font/woff2'));
 }
-html = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>');
-html = html.replace('<script src="menu.js" defer></script>', '');
+html = html.replace(/<link rel="stylesheet" href="style\.css[^"]*">/, () => '<style>' + css + '</style>');
+html = html.replace(/<script src="menu\.js[^"]*" defer><\/script>/, '');
 html = html.replace('</body>', () => '<script>' + script + '</script></body>');
 for (const match of html.matchAll(/(src|srcset|href|data-frames)="(assets\/[^"]+\.(png|webp))"/g)) {
   html = html.replace(match[0], match[1] + '="' + await toData(match[2], 'image/' + match[3]) + '"');
