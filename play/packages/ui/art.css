@@ -1,0 +1,158 @@
+/* Temporary original shapes, replaced individually by Rascal's exported sprites. */
+.pixel-art { image-rendering: pixelated; object-fit: contain; height: auto; }
+.ff-mascot, .ff-upgrade-art {
+  --ff-outline: #573143;
+  position: relative;
+  display: inline-block;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  pointer-events: none;
+  user-select: none;
+}
+.ff-mascot { width: min(100%, var(--fry-art-size, 15rem)); }
+.ff-upgrade-art { width: var(--upgrade-art-size, 2.65rem); flex: none; }
+.ff-stage, .fu-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  font-size: 10cqi;
+  line-height: 1;
+}
+.ff-stage *, .fu-stage * { box-sizing: border-box; position: absolute; display: block; }
+.ff-shadow {
+  left: 14%; bottom: 4%; width: 73%; height: 9%;
+  border-radius: 50%;
+  background: #82365121;
+}
+.ff-carton-back {
+  left: 18%; top: 39%; width: 66%; height: 32%;
+  background: #a64e56; border: .14em solid var(--ff-outline);
+  border-radius: 55% 46% 25% 20%;
+  transform: rotate(-4deg);
+}
+.ff-spuds { inset: 0; }
+.ff-spuds i {
+  width: 10%; height: 42%;
+  transform-origin: 50% 90%;
+  background: linear-gradient(90deg, #ffdf88 0 22%, #ffcb56 22% 69%, #edad46 69%);
+  border: .13em solid var(--ff-outline);
+  border-radius: 25% 18% 15% 14% / 5% 6% 3% 3%;
+  box-shadow: inset 0 .18em #fff0ac;
+}
+.ff-spuds i::after {
+  content: ""; position: absolute; left: 20%; top: 19%; width: 17%; height: 20%;
+  background: #fff1b9; border-radius: 1em;
+}
+.ff-spuds i:nth-child(1) { left: 24%; top: 19%; transform: rotate(-24deg); }
+.ff-spuds i:nth-child(2) { left: 32%; top: 8%; transform: rotate(-14deg); }
+.ff-spuds i:nth-child(3) { left: 44%; top: 4%; transform: rotate(-5deg); }
+.ff-spuds i:nth-child(4) { left: 55%; top: 11%; transform: rotate(7deg); }
+.ff-spuds i:nth-child(5) { left: 65%; top: 6%; transform: rotate(15deg); }
+.ff-spuds i:nth-child(6) { left: 71%; top: 19%; transform: rotate(23deg); }
+.ff-spuds i:nth-child(7) { left: 33%; top: 23%; transform: rotate(-8deg); }
+.ff-spuds i:nth-child(8) { left: 46%; top: 17%; transform: rotate(7deg); }
+.ff-spuds i:nth-child(9) { left: 58%; top: 23%; transform: rotate(15deg); }
+.ff-boot {
+  bottom: 7%; width: 15%; height: 11%; background: #6a3d4b;
+  border: .14em solid var(--ff-outline); box-shadow: inset 0 -.18em #f7d6b6;
+}
+.ff-boot-left { left: 32%; transform: rotate(8deg); border-radius: 88% 30% 30% 40%; }
+.ff-boot-right { right: 27%; transform: rotate(-13deg); border-radius: 35% 80% 40% 22%; }
+.ff-arm {
+  width: 14%; height: 10%; border: .14em solid var(--ff-outline); background: #ffddad;
+}
+.ff-arm-left { left: 10%; top: 52%; transform: rotate(30deg); border-radius: 80% 45% 10% 80%; }
+.ff-arm-right { right: 8%; top: 44%; transform: rotate(-47deg); border-radius: 52% 70% 59% 28%; }
+.ff-sleeve {
+  --ff-cut: polygon(0 0, 12% 4%, 22% 14%, 34% 21%, 47% 24%, 58% 23%, 70% 18%, 83% 8%, 91% 3%, 100% 0, 89% 88%, 86% 94%, 77% 97%, 61% 99%, 38% 100%, 21% 98%, 15% 94%, 12% 88%);
+  left: 15%; top: 40%; width: 71%; height: 47%;
+  background: var(--ff-outline); clip-path: var(--ff-cut);
+  transform: rotate(-5deg);
+}
+.ff-paper {
+  inset: .18em .17em .18em;
+  background: linear-gradient(105deg, #fbafab 0 12%, #ef818b 12% 69%, #de677b 69% 85%, #c75470 85%);
+  clip-path: var(--ff-cut);
+}
+.ff-eye {
+  top: 43%; width: 8%; height: 14%; border-radius: 50%; background: var(--ff-outline);
+}
+.ff-eye::after {
+  content: ""; position: absolute; left: 16%; top: 12%; width: 39%; height: 32%;
+  background: #fff5d7; border-radius: 50%;
+}
+.ff-eye-left { left: 29%; }
+.ff-eye-right { right: 28%; }
+.ff-cheek { top: 56%; width: 12%; height: 9%; background: #c54d62; border-radius: 50%; }
+.ff-cheek-left { left: 18%; transform: rotate(5deg); }
+.ff-cheek-right { right: 17%; transform: rotate(-5deg); }
+.ff-smile {
+  left: 43%; top: 53%; width: 15%; height: 14%;
+  border: .13em solid var(--ff-outline); border-radius: 15% 20% 82% 70%;
+  background: radial-gradient(ellipse at bottom, #f59da3 45%, #68364a 49%);
+}
+.ff-fold {
+  left: 17%; bottom: 10%; height: 2%; width: 65%; border-radius: 60%; background: #a54256; opacity: .65;
+}
+.ff-spark {
+  background: #f5b644; clip-path: polygon(50% 0, 61% 36%, 100% 50%, 62% 61%, 50% 100%, 38% 62%, 0 50%, 38% 37%);
+}
+.ff-spark-big { top: 18%; left: 6%; width: 9%; height: 11%; transform: rotate(-9deg); }
+.ff-spark-small { top: 34%; right: 3%; width: 6%; height: 7%; transform: rotate(9deg); }
+
+/* Each shop illustration occupies the same ten-unit view, including at panel size. */
+.fu-stage { color: var(--ff-outline); }
+.fu-handle {
+  left: 47%; top: 27%; width: 49%; height: 12%; border: .38em solid currentColor;
+  border-radius: 1em; background: #e28a8b; transform: rotate(-30deg);
+}
+.fu-basket {
+  left: 9%; top: 37%; width: 67%; height: 43%; transform: rotate(-5deg) skewX(5deg);
+  border: .43em solid currentColor; border-radius: 14% 14% 22% 25%;
+  background: repeating-linear-gradient(90deg, transparent 0 17%, #9b6966 18% 23%),
+    repeating-linear-gradient(0deg, transparent 0 29%, #9b6966 30% 37%), #ffe1a4;
+  box-shadow: inset 0 .52em #fff3c8;
+}
+.fu-peeler-art { transform: rotate(33deg); }
+.fu-grip {
+  left: 39%; bottom: 5%; width: 23%; height: 53%;
+  border: .4em solid currentColor; border-radius: 35% 35% 46% 46%; background: #ef969b;
+}
+.fu-frame {
+  left: 19%; top: 12%; width: 62%; height: 42%;
+  border: .49em solid currentColor; border-radius: 19% 19% 44% 44%; background: #d1dad5;
+}
+.fu-blade {
+  top: 23%; left: 23%; width: 54%; height: 13%;
+  border-block: .29em solid currentColor; background: #fff2d8;
+}
+.fu-seasoning-art { transform: rotate(-17deg); }
+.fu-shaker {
+  top: 26%; left: 24%; width: 52%; height: 63%; border: .43em solid currentColor;
+  border-radius: 26% 26% 20% 20%; background: linear-gradient(90deg, #fff4cf 0 22%, #ffc85d 22% 80%, #e9a04b 80%);
+}
+.fu-label {
+  left: 26%; top: 47%; width: 48%; height: 23%; border-block: .28em solid currentColor;
+  background: radial-gradient(circle, #662e46 0 16%, transparent 18%), #ed939a;
+}
+.fu-cap {
+  top: 12%; left: 27%; width: 46%; height: 22%; border: .35em solid currentColor;
+  background: repeating-linear-gradient(90deg, #e89a97 0 17%, #bb6e77 18% 25%); border-radius: 30% 30% 12% 12%;
+}
+.fu-steam {
+  top: 6%; left: 36%; width: 10%; height: 21%; border-left: .46em solid #af665f;
+  border-radius: 60%; transform: rotate(15deg);
+}
+.fu-well {
+  left: 18%; top: 26%; width: 65%; height: 29%; border: .4em solid currentColor;
+  border-radius: 26% 26% 15% 15%; background: #ffcb6f; box-shadow: inset 0 .38em #b87572;
+}
+.fu-machine {
+  left: 10%; top: 43%; width: 80%; height: 43%; border: .45em solid currentColor;
+  border-radius: 12% 12% 22% 22%; background: linear-gradient(130deg, #f7a9aa 0 70%, #db8392 70%);
+}
+.fu-dials {
+  top: 55%; left: 25%; height: 12%; width: 12%; border-radius: 50%;
+  background: #fff0b9; border: .28em solid currentColor; box-shadow: 2.2em 0 0 -.12em #773e57;
+}

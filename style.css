@@ -70,3 +70,4 @@ footer{border-top:1px solid var(--line)}.footer{min-height:5rem;gap:1rem}.footer
 @media(min-width:621px) and (max-width:1023px){.hero{grid-template-columns:1fr}.intro{max-width:40rem}.stream-window{max-width:40rem;margin:2rem auto 0}.hero h1 br{display:none}}
 @media(max-width:620px){.screen{min-height:0;aspect-ratio:16/10}.window-bar h2{font-size:1.15rem}}
 @media(min-width:428px) and (max-width:620px){.hero{grid-template-columns:minmax(0,1fr)}.stream-window{width:calc(100vw - 12px);justify-self:center}.screen{margin:.25rem;width:calc(100% - .5rem);min-height:300px}}
+@media(min-width:366px) and (max-width:490px){.mast{flex-wrap:wrap;justify-content:center;gap:0;padding:.6rem 0 .15rem}.mast>.wordmark{width:100%;justify-content:center}.mast nav{gap:1.35rem}.mast nav a{min-height:44px;display:inline-flex;align-items:center}.mast .discord-mini{border:0;background:none}}

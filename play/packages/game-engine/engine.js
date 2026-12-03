@@ -1,0 +1,75 @@
+import { upgrades, rules } from '../game-config/catalog.js';
+export function fresh(now) {
+    return {
+        version: 1,
+        balance: '0',
+        lifetime: '0',
+        levels: {},
+        settled: now,
+        remainder: 0
+    };
+}
+export function valid(s) {
+    return !!s && s.version === 1 && [
+        s.balance,
+        s.lifetime
+    ].every((v)=>typeof v === 'string' && /^(0|[1-9]\d{0,79})$/.test(v)) && BigInt(s.balance) <= BigInt(s.lifetime) && Number.isSafeInteger(s.settled) && s.settled >= 0 && Number.isInteger(s.remainder) && s.remainder >= 0 && s.remainder < 1000 && !!s.levels && typeof s.levels === 'object' && !Array.isArray(s.levels) && Object.entries(s.levels).every(([id, n])=>{
+        const item = upgrades.find((u)=>u.id === id);
+        return item && Number.isInteger(n) && n >= 0 && n <= item.max;
+    });
+}
+export function rates(s) {
+    let tap = 1, passive = 0;
+    for (const u of upgrades){
+        const n = s.levels[u.id] ?? 0;
+        tap += n * u.tap;
+        passive += n * u.passive;
+    }
+    return {
+        tap,
+        passive
+    };
+}
+export function price(u, level) {
+    let cost = BigInt(u.baseCost);
+    for(let i = 0; i < level; i++)cost = (cost * BigInt(u.scale) + 99n) / 100n;
+    return cost;
+}
+function earn(s, n) {
+    return {
+        ...s,
+        balance: String(BigInt(s.balance) + n),
+        lifetime: String(BigInt(s.lifetime) + n)
+    };
+}
+export function settle(s, now) {
+    const elapsed = Math.min(Math.max(0, now - s.settled), rules.offlineSeconds * 1000);
+    const units = elapsed * rates(s).passive + s.remainder;
+    return {
+        ...earn(s, BigInt(Math.floor(units / 1000))),
+        settled: Math.max(now, s.settled),
+        remainder: units % 1000
+    };
+}
+export function apply(s, action, now) {
+    const current = settle(s, now);
+    if (action.kind === 'claim') return current;
+    if (action.kind === 'serve') {
+        if (!Number.isInteger(action.count) || action.count < 1 || action.count > rules.maxBatch) throw Error('invalid_count');
+        return earn(current, BigInt(action.count * rates(current).tap));
+    }
+    const u = upgrades.find((item)=>item.id === action.item);
+    if (!u) throw Error('unknown_upgrade');
+    const level = current.levels[u.id] ?? 0;
+    if (level >= u.max || u.prerequisite && !current.levels[u.prerequisite]) throw Error('upgrade_locked');
+    const cost = price(u, level);
+    if (BigInt(current.balance) < cost) throw Error('more_fries_needed');
+    return {
+        ...current,
+        levels: {
+            ...current.levels,
+            [u.id]: level + 1
+        },
+        balance: String(BigInt(current.balance) - cost)
+    };
+}
