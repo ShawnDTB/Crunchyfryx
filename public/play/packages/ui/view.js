@@ -1,5 +1,5 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=account4';
-import { heroArt,upgradeArt } from './art.js?v=account4';
+import { upgrades, achievements } from '../game-config/catalog.js?v=account5';
+import { heroArt,upgradeArt } from './art.js?v=account5';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
 export function mount(root,panel) {
   root.innerHTML = `

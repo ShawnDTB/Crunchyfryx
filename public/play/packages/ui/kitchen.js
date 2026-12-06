@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account4';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account4';
-import { apiClient } from '../api-client/client.js?v=account4';
-import { mount } from './view.js?v=account4';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account5';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account5';
+import { apiClient } from '../api-client/client.js?v=account5';
+import { mount } from './view.js?v=account5';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -23,12 +23,21 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       if(e.key==='Escape'){close();el('account').focus();}
     });
   }
+  const privateWeb=!panel && location.hostname==='www.crunchyfryx.com';
+  const loading=document.createElement('p');
+  if (privateWeb) {
+    root.hidden=identity.hidden=true;
+    loading.className='outer';
+    loading.setAttribute('role','status');
+    loading.textContent='Loading your Twitch save…';
+    root.before(loading);
+  }
   const localKey='crunchy-fries.practice.v1.'+(panel?'panel':'web');
   const fmt=n=>BigInt(n).toLocaleString('en-US');
   const say=text=>{el('message').textContent=text;};
   let guest=fresh(Date.now()), storage=true;
   try {
-    const saved=localStorage.getItem(localKey);
+    const saved=!privateWeb && localStorage.getItem(localKey);
     if (saved) {
       const candidate=JSON.parse(saved);
       if (!valid(candidate)) throw Error('invalid_save');
@@ -36,6 +45,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
   } catch {say('Practice storage is unavailable or the old save could not be read.');}
   function saveGuest() {
+    if (privateWeb) return;
     try {localStorage.setItem(localKey,JSON.stringify(guest));}
     catch {storage=false;say('Playing in memory. This browser could not save your practice kitchen.');}
   }
@@ -253,6 +263,22 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     el('leaders').parentElement.hidden=true;
   } else void basket();
   return { practice, async connect() {
+    if (privateWeb) {
+      connected=true;
+      await loadPlayer();
+      if (!cloud) {
+        loading.textContent='Could not load your save. ';
+        const retry=document.createElement('a');
+        retry.href='/play/';
+        retry.textContent='Try again';
+        loading.append(retry);
+        return;
+      }
+      el('basket-title').hidden=el('goal-text').hidden=el('goal').hidden=el('leaders').parentElement.hidden=false;
+      loading.remove();
+      root.hidden=identity.hidden=false;
+      return;
+    }
     try {const caps=await api('/capabilities');enabled=caps.oauth;sandbox=caps.sandbox;
       connected=!!(enabled || sandbox);
       if (connected) {
