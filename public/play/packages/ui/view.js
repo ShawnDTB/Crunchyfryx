@@ -1,5 +1,5 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=account6';
-import { heroArt,upgradeArt } from './art.js?v=account6';
+import { upgrades, achievements } from '../game-config/catalog.js?v=guide7';
+import { heroArt,upgradeArt } from './art.js?v=guide7';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
 export function mount(root,panel) {
   root.innerHTML = `
@@ -28,6 +28,17 @@ export function mount(root,panel) {
   </section><section class="account-box" id="account-box" hidden><h2>Your account</h2><p id="account-info"></p><div id="account-actions"></div>
   <details><summary>Privacy and saves</summary><p>Your Twitch ID and display name connect you to your saved progress. Signing out keeps your save. Deleting game data removes your save, ranking and sessions on all devices. Your Twitch account is unaffected. Fries already contributed stay in the community basket.</p><div id="delete-actions"></div></details></section>
   <footer class="game-foot"><span>Crunchy Fries community kitchen</span>${panel?"":'<a href="../live">Watch Crunchy on Twitch ↗</a>'}</footer>`;
+  if (!panel) {
+    // Keep expanding instructions outside the shared counter/shop grid row.
+    const guide=root.querySelector('.help');
+    root.querySelector('.stations').after(guide);
+    guide.innerHTML=`<summary>How to play</summary>
+      <div class="guide-steps">
+        <div><h3>Serve your first batch</h3><p>Tap the fries or press Space with the button focused. Spend your first 8 fries on a Fry Basket to double each serve.</p></div>
+        <div><h3>Keep cooking</h3><p>A Potato Peeler costs 20 fries and earns one fry per second. Peelers and fryers keep working for up to four hours while you’re away.</p></div>
+        <div><h3>Fill the community basket</h3><p>Every fry you earn counts toward the shared goal. Buying upgrades won’t lower your lifetime total or your contribution.</p></div>
+      </div>`;
+  }
   if (panel) {
     root.classList.add('compact');
     function select(section) {

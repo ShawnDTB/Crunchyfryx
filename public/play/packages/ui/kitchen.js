@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account6';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account6';
-import { apiClient } from '../api-client/client.js?v=account6';
-import { mount } from './view.js?v=account6';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=guide7';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=guide7';
+import { apiClient } from '../api-client/client.js?v=guide7';
+import { mount } from './view.js?v=guide7';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
