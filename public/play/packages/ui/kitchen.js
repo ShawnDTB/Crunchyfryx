@@ -1,7 +1,7 @@
-import { upgrades, rules } from '../game-config/catalog.js';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js';
-import { apiClient } from '../api-client/client.js';
-import { mount } from './view.js';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=factory2';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=factory2';
+import { apiClient } from '../api-client/client.js?v=factory2';
+import { mount } from './view.js?v=factory2';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -50,6 +50,11 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       b.textContent=locked?'Get '+upgrades.find(v=>v.id===u.prerequisite).name:level>=u.max?'Max level':fmt(cost)+' fries';
       b.title=u.description; b.setAttribute('aria-label','Buy '+u.name+' · '+b.textContent);
       el('level-'+u.id).textContent=level?'· Lv '+level:'';
+    }
+    if (!panel) {
+      const next=achievements.find(a=>BigInt(s.lifetime)<BigInt(a.at));
+      el('target').textContent=next ? next.name+' / '+fmt(BigInt(next.at)-BigInt(s.lifetime))+' to go' : 'All milestones earned!';
+      el('track').value=next ? Number(BigInt(s.lifetime)*10000n/BigInt(next.at))/100 : 100;
     }
     for (const node of root.querySelectorAll('[data-at]')) {
       const earned=BigInt(s.lifetime)>=BigInt(node.dataset.at);
@@ -155,19 +160,20 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
   };
   function button(text,fn) {const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;el('account-actions').append(b);}
   function accountDetails() {
+    el('signin').hidden=el('save-note').hidden=!!cloud || panel || !enabled;
     const box=el('account-box');el('account-actions').replaceChildren();
-    el('account-info').textContent=cloud?'Linked kitchen · '+cloud.player+'. Progress is shared with your linked Twitch panel.':
-      'Your practice kitchen saves in this browser. Preview progress stays separate from future ranked play.';
+    el('account-info').textContent=cloud?'Linked kitchen · '+cloud.player+'. Sign in with the same Twitch account on another device to continue.':
+      'Practice saves on this device. Linking opens a separate cloud kitchen and keeps your practice here.';
     if (sandbox && cloud) el('account-info').textContent='Local test kitchen · '+cloud.player+'. This save uses the development database. Twitch is disconnected.';
     if (sandbox && !cloud) el('account-info').textContent='Practice saves in this browser. The local test kitchen uses the shared development database. Twitch is disconnected.';
     if (cloud && !panel) button('Sign out',async()=>{try{if ((pending || buffered) && !await flush()) return;await api('/auth/logout',{});practice('Signed out · local practice resumed.');}catch{say('Sign-out failed. Try again.');}});
     if (!cloud && panel && canLink?.()) button('Share Twitch identity',link);
-    if (!cloud && !panel && enabled) button('Sign in with Twitch',()=>location.assign('/api/v1/auth/twitch'));
+
     if (!cloud && !panel && sandbox) button('Open local test kitchen',async()=>{
       try {const res=await fetch('/__dev/session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if (!res.ok) throw Error();await loadPlayer();}
       catch {say('Local test kitchen unavailable.');}
     });
-    if (!cloud && !panel && !enabled && !sandbox) el('account-info').textContent+=' Cloud sign-in is unavailable on this preview.';
+    if (!cloud && !panel && !enabled && !sandbox) el('account-info').textContent+=' Twitch sign-in is currently unavailable.';
     if (cloud) button(sandbox?'Delete local test kitchen':'Delete linked kitchen',async()=>{
       if (!window.confirm('Permanently delete this linked kitchen, leaderboard entry and all its sessions?')) return;
       try {await api('/account/delete',{confirm:'delete my factory'});practice('Linked kitchen deleted.');}
@@ -196,6 +202,16 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     } catch {el('goal-text').textContent='Community basket unavailable. Your kitchen is still open.';}
     finally {communityBusy=false;}
   }
+  function settlePractice() {
+    if (cloud || !rates(guest).passive) return;
+    const before=guest.lifetime;
+    guest=settle(guest,Date.now());
+    if (guest.lifetime!==before) {
+      saveGuest();
+      if (storage && !el('message').textContent) say('Welcome back! Your kitchen made '+fmt(BigInt(guest.lifetime)-BigInt(before))+' fries while you were away.');
+    }
+  }
+  settlePractice();
   setInterval(()=>{if (!document.hidden) draw();},500);
   setInterval(()=>{if (cloud && (pending || buffered)) void flush();},5000);
   setInterval(()=>{
@@ -204,16 +220,27 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       lastClaim=Date.now();void flush({kind:'claim'});
     } else void loadPlayer();
   },15000);
-  if (!offline) setInterval(basket,30000);
-  document.addEventListener('visibilitychange',()=>{if (document.hidden) {if(cloud) void flush();else saveGuest();} else {if (!offline) void basket();if(cloud) void loadPlayer();draw();}});
+  let connected=panel && !offline;
+  if (!offline) setInterval(()=>{if(connected) void basket();},30000);
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) {if(cloud) void flush();else {guest=settle(guest,Date.now());saveGuest();}} else {if (connected) void basket();if(cloud) void loadPlayer();else settlePractice();draw();}});
   draw();accountDetails();
-  if (offline) {
-    el('goal-text').textContent='Your progress saves in this browser. Shared scores are coming in a later build.';
+  if (!panel) {
+    el("basket-title").hidden=el("goal-text").hidden=el("goal").hidden=el("leaders").parentElement.hidden=true;
+  } else if (offline) {
+    el('goal-text').textContent='Offline practice · community scores are available in connected play.';
     el('goal').hidden=true;
     el('leaders').parentElement.hidden=true;
   } else void basket();
   return { practice, async connect() {
-    try {const caps=await api('/capabilities');enabled=caps.oauth;sandbox=caps.sandbox;accountDetails();await loadPlayer();}
+    try {const caps=await api('/capabilities');enabled=caps.oauth;sandbox=caps.sandbox;
+      connected=!!(enabled || sandbox);
+      if (connected) {
+        el('basket-title').hidden=el('goal-text').hidden=el('goal').hidden=el('leaders').parentElement.hidden=false;
+        void basket();
+        await loadPlayer();
+      }
+      accountDetails();
+      if (new URLSearchParams(location.search).get('signin')==='cancelled') say('Sign-in cancelled. Your guest kitchen is still here.');}
     catch { say('Local practice · cloud services unavailable.'); }
   }, async authorized(newToken) {
     if (!newToken) {practice('Local practice · share identity for cloud play.');return;}

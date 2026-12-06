@@ -46,6 +46,28 @@ export const upgrades = [
         passive: 6,
         max: 60,
         prerequisite: 'peeler'
+    },
+    {
+        id: 'golden',
+        name: 'Golden Potato',
+        description: 'Serve a golden handful with every tap.',
+        baseCost: 525,
+        scale: 155,
+        tap: 20,
+        passive: 0,
+        max: 30,
+        prerequisite: 'seasoning'
+    },
+    {
+        id: 'industrial',
+        name: 'Industrial Fryer',
+        description: 'Run a second line of fryers around the clock.',
+        baseCost: 950,
+        scale: 148,
+        tap: 0,
+        passive: 45,
+        max: 45,
+        prerequisite: 'fryer'
     }
 ];
 export const achievements = [
@@ -64,6 +86,14 @@ export const achievements = [
     {
         at: '10000',
         name: 'House favorite'
+    },
+    {
+        at: '100000',
+        name: 'Golden touch'
+    },
+    {
+        at: '1000000',
+        name: 'Million fry club'
     }
 ];
 export const milestones = [
