@@ -1,12 +1,28 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=private3';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=private3';
-import { apiClient } from '../api-client/client.js?v=private3';
-import { mount } from './view.js?v=private3';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account4';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account4';
+import { apiClient } from '../api-client/client.js?v=account4';
+import { mount } from './view.js?v=account4';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
   mount(root,panel);
   const el=id=>document.getElementById(id);
+  const identity=root.querySelector('.identity');
+  const mast=document.querySelector('.mast');
+  if (!panel && mast) {
+    mast.append(identity);
+    identity.append(el('account-box'));
+    const close=()=>{
+      el('account-box').hidden=true;
+      el('account').setAttribute('aria-expanded','false');
+      el('account-box').querySelector('details').open=false;
+    };
+    document.addEventListener('click',e=>{if(!identity.contains(e.target))close();});
+    document.addEventListener('focusin',e=>{if(!identity.contains(e.target))close();});
+    identity.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){close();el('account').focus();}
+    });
+  }
   const localKey='crunchy-fries.practice.v1.'+(panel?'panel':'web');
   const fmt=n=>BigInt(n).toLocaleString('en-US');
   const say=text=>{el('message').textContent=text;};
@@ -41,8 +57,8 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     const s=showState(), production=rates(s);
     el('balance').textContent=fmt(s.balance); el('tap').textContent='+'+production.tap;
     el('passive').textContent=fmt(production.passive); el('lifetime').textContent=fmt(s.lifetime);
-    const kitchenName=sandbox?'Local test kitchen':'Cloud kitchen';
-    el('account').textContent=cloud?(pending || buffered?'Saving…':kitchenName):'Guest kitchen';
+    const label=cloud?(sandbox?'Local test kitchen':cloud.displayName || 'My account'):'Guest kitchen';
+    if(el('account').textContent!==label) el('account').textContent=label;
     for (const u of upgrades) {
       const level=s.levels[u.id]||0, cost=price(u,level), locked=u.prerequisite && !s.levels[u.prerequisite];
       const b=root.querySelector('[data-buy="'+u.id+'"]');
@@ -95,10 +111,10 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
           pending=saved?.pending?.action && Date.now()-pendingSince<3600000 ? saved.pending : null;
           buffered=Number.isInteger(saved?.buffered) && saved.buffered>0 && saved.buffered<=rules.maxBatch ? saved.buffered : 0;
         } catch {pending=null;buffered=0;}
-        say((sandbox?'Local test account · ':'Cloud kitchen open · ')+s.player);
+        say(sandbox?'Local test account':'');
         if (pending || buffered) void flush();
       }
-      draw(); if (first) accountDetails();
+      draw(); if (first) {accountDetails();if (connected) void basket();}
     } catch(e) {
       if (generation!==epoch) return;
       if ((cloud || !panel && location.hostname==='www.crunchyfryx.com') && [401,403].includes(e.status)) practice('Session ended. Local practice is open. Reconnect to return to your cloud kitchen.');
@@ -120,7 +136,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     try {
       const reply=await api('/game/actions',sent);
       if (generation!==epoch) return false;
-      adopt(reply); pending=null; remember(); say((sandbox?'Local test saved · ':'Cloud saved · ')+reply.player); return true;
+      adopt(reply); pending=null; remember(); say(sandbox?'Local test saved':'Progress saved'); return true;
     } catch(e) {
       if (generation!==epoch) return false;
       if (e.status===401 || e.status===403) {practice('Session ended. Reconnect to resume your cloud kitchen.');return false;}
@@ -163,13 +179,13 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
     draw();
   };
-  function button(text,fn) {const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;el('account-actions').append(b);}
+  function button(text,fn,target='account-actions') {const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;el(target).append(b);}
   function accountDetails() {
     el('signin').hidden=el('save-note').hidden=!!cloud || panel || !enabled;
-    const box=el('account-box');el('account-actions').replaceChildren();
-    el('account-info').textContent=cloud?'Linked kitchen · '+cloud.player+'. Sign in with the same Twitch account on another device to continue.':
+    const box=el('account-box');el('account-actions').replaceChildren();el('delete-actions').replaceChildren();
+    el('account-info').textContent=cloud?'Signed in with Twitch. Your progress saves automatically across devices.':
       'Practice saves on this device. Linking opens a separate cloud kitchen and keeps your practice here.';
-    if (sandbox && cloud) el('account-info').textContent='Local test kitchen · '+cloud.player+'. This save uses the development database. Twitch is disconnected.';
+    if (sandbox && cloud) el('account-info').textContent='This save uses the development database. Twitch is disconnected.';
     if (sandbox && !cloud) el('account-info').textContent='Practice saves in this browser. The local test kitchen uses the shared development database. Twitch is disconnected.';
     if (cloud && !panel) button('Sign out',async()=>{try{if ((pending || buffered) && !await flush()) return;await api('/auth/logout',{});practice('Signed out · local practice resumed.');}catch{say('Sign-out failed. Try again.');}});
     if (!cloud && panel && canLink?.()) button('Share Twitch identity',link);
@@ -179,11 +195,11 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       catch {say('Local test kitchen unavailable.');}
     });
     if (!cloud && !panel && !enabled && !sandbox) el('account-info').textContent+=' Twitch sign-in is currently unavailable.';
-    if (cloud) button(sandbox?'Delete local test kitchen':'Delete linked kitchen',async()=>{
-      if (!window.confirm('Permanently delete this linked kitchen, leaderboard entry and all its sessions?')) return;
-      try {await api('/account/delete',{confirm:'delete my factory'});practice('Linked kitchen deleted.');}
+    if (cloud) button(sandbox?'Delete local test kitchen':'Delete game data',async()=>{
+      if (!window.confirm('Permanently delete your Fry Factory save and ranking on all devices? This cannot be undone. Your Twitch account will stay intact.')) return;
+      try {await api('/account/delete',{confirm:'delete my factory'});practice('Game data deleted.');}
       catch {say('Deletion failed. Please retry.');}
-    });
+    },'delete-actions');
     if (box.hidden) return;
     el('account').setAttribute('aria-expanded','true');
   }
@@ -201,7 +217,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       el('goal-text').textContent=fmt(data.total)+' of '+fmt(data.goal)+' community fries';
       el('goal').value=Number(BigInt(data.total)*100n/BigInt(data.goal));
       el('event').textContent=[data.stream==='online'?'Crunchy is live':'',data.event?data.event.name+' · until '+new Date(data.event.finish).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · ');
-      const entries=data.leaders.map(row=>{const li=document.createElement('li');li.textContent=row.player+' · '+fmt(row.score);return li;});
+      const entries=data.leaders.map(row=>{const li=document.createElement('li');li.textContent=(cloud?.player===row.player && cloud.displayName || row.player)+' · '+fmt(row.score);return li;});
       if (!entries.length) {const li=document.createElement('li');li.textContent='First batch is up for grabs.';entries.push(li);}
       el('leaders').replaceChildren(...entries);
     } catch {el('goal-text').textContent='Community basket unavailable. Your kitchen is still open.';}
@@ -241,8 +257,8 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       connected=!!(enabled || sandbox);
       if (connected) {
         el('basket-title').hidden=el('goal-text').hidden=el('goal').hidden=el('leaders').parentElement.hidden=false;
-        void basket();
         await loadPlayer();
+        if (!cloud) void basket();
       }
       accountDetails();
       if (new URLSearchParams(location.search).get('signin')==='cancelled') say('Sign-in cancelled. Your guest kitchen is still here.');}

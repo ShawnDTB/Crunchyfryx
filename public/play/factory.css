@@ -30,3 +30,12 @@
 @media(max-width:780px){.stations{grid-template-columns:1fr}.game-title{flex-direction:column;align-items:flex-start;padding:1.3rem 0 1rem}.identity{justify-content:start;max-width:none}.identity small{text-align:left}.game-title p{margin-top:.35rem;font-size:.94rem;max-width:none}.mast nav{gap:.8rem}.serve{--fry-art-size:8.6rem}.counter-head{padding-top:.85rem}.next{margin:.6rem auto}.ticket{padding:.65rem}.mast .wordmark{font-size:1.6rem}.mast .brand-emote{width:2rem;height:2rem}#milestones{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.mast{display:grid;gap:0;justify-content:stretch;padding-top:.65rem}.mast nav{justify-content:space-between}.mast nav a{font-size:.9rem;padding:.75rem .25rem}.mast .discord-mini{padding:.4rem .9rem}.game-title h1{font-size:2.9rem}.identity{font-size:.88rem}.identity>*{flex:auto;justify-content:center}#signin,.account{padding:.45rem}.item h3{font-size:.95rem}.buy{font-size:.8rem}.item p{font-size:.82rem}.section-top h2{font-size:1.65rem}.game-foot{font-size:.8rem}.shop,.community{padding:.85rem}.game-title{padding-top:1rem}.identity small{font-size:.79rem}}
 @media(min-width:561px){.mast nav .discord-mini{padding:.55rem 1.2rem}}.balance{font-variant-numeric:lining-nums tabular-nums}.next progress{margin-top:.4rem}
+
+.mast{position:relative;z-index:3}.mast nav{margin-left:auto}.mast .identity{position:relative;flex:none;max-width:none}
+.mast .account{background:#fce0eb;border-radius:2rem;padding:.55rem 1rem;max-width:14rem;overflow-wrap:anywhere}
+.mast .account:after{content:' ▾';color:var(--berry)}
+.mast .account-box{position:absolute;right:0;top:100%;margin-top:.5rem;width:min(21rem,90vw);background:var(--paper);box-shadow:4px 5px #ffc1d7;max-height:70dvh;overflow:auto}
+.mast .account-box h2{font-size:1.5rem}.mast .account-box p{font-size:.92rem}.mast .account-box button{width:100%;font-weight:700;margin:0 0 .6rem}
+#account-actions button{background:var(--berry);color:white}#delete-actions button{color:var(--berry)}.mast summary{border-top:1px solid var(--line)}
+@media(max-width:940px){.mast{display:grid;grid-template-columns:1fr auto;gap:.25rem;padding-top:.6rem}.mast nav{grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between}.mast .identity{grid-row:1;grid-column:2}.mast .account{max-width:39vw;padding:.5rem .7rem;font-size:.87rem}.mast .wordmark{font-size:1.5rem;gap:.15rem}.mast .brand-emote{width:1.9rem;height:1.9rem}}
+@media(max-width:380px){.mast .wordmark{font-size:1.25rem}.mast .wordstar{display:none}}

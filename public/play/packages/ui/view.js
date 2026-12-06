@@ -1,5 +1,5 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=private3';
-import { heroArt,upgradeArt } from './art.js?v=private3';
+import { upgrades, achievements } from '../game-config/catalog.js?v=account4';
+import { heroArt,upgradeArt } from './art.js?v=account4';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
 export function mount(root,panel) {
   root.innerHTML = `
@@ -19,14 +19,14 @@ export function mount(root,panel) {
     <div class="shop-list">`+upgrades.map(u=>`<article class="item">`+upgradeArt(u.id)+`<div class="item-copy"><h3>`+u.name+`</h3><p>`+
       (u.tap?'+'+u.tap+' per serve':'+'+u.passive+' per second')+` <span class="level" id="level-`+u.id+`"></span></p></div>
       <button type="button" class="buy" data-buy="`+u.id+`" aria-label="Buy `+u.name+`"></button></article>`).join('')+`</div>
-    <details class="help"><summary>How to play</summary><p>Serve fries and spend them on equipment. Peelers and fryers keep cooking for up to four hours away. Buy the upgrade named on a locked button to unlock the next tier.</p><p>Guests practice on this device. Signing in opens a separate cloud kitchen. Server-earned fries count toward community goals. Fries have no cash value and are separate from Channel Points.</p></details>
+    <details class="help"><summary>How to play</summary><p>Serve fries and spend them on equipment. Peelers and fryers keep cooking for up to four hours away. Buy the upgrade named on a locked button to unlock the next tier.</p><p>Fries you earn while signed in count toward community goals. Fries have no cash value and are separate from Channel Points.</p></details>
   </section></div>
   <section class="community" data-section="community"><div class="section-top" id="basket-title"><h2>Community fry basket</h2><span id="event"></span></div>
     <p id="goal-text">Connecting to the community kitchen…</p><progress id="goal" max="100" value="0" aria-label="Community milestone"></progress>
     <div class="community-details"><div><h3>Top kitchens</h3><ol id="leaders"></ol></div><div class="badges"><h3>Your milestones</h3><ul id="milestones">`+
     achievements.map(a=>'<li data-at="'+a.at+'">'+a.name+' <small>'+Number(a.at).toLocaleString('en-US')+' fries</small></li>').join('')+`</ul></div></div>
-  </section><section class="account-box" id="account-box" hidden><h2>Your kitchen</h2><p id="account-info"></p><div id="account-actions"></div>
-  <details><summary>Privacy and saves</summary><p>Local practice uses this browser’s storage. A linked kitchen stores your Twitch ID, a generated kitchen name, game progress and a short action history. The leaderboard shows the kitchen name and total fries. Deleting your account removes the kitchen and its sessions. Aggregate basket totals are anonymous and stay in the community.</p></details></section>
+  </section><section class="account-box" id="account-box" hidden><h2>Your account</h2><p id="account-info"></p><div id="account-actions"></div>
+  <details><summary>Privacy and saves</summary><p>Your Twitch ID and display name connect you to your saved progress. Signing out keeps your save. Deleting game data removes your save, ranking and sessions on all devices. Your Twitch account is unaffected. Fries already contributed stay in the community basket.</p><div id="delete-actions"></div></details></section>
   <footer class="game-foot"><span>Crunchy Fries community kitchen</span>${panel?"":'<a href="../live">Watch Crunchy on Twitch ↗</a>'}</footer>`;
   if (panel) {
     root.classList.add('compact');

@@ -1,4 +1,4 @@
-import { upgrades, rules } from '../game-config/catalog.js?v=private3';
+import { upgrades, rules } from '../game-config/catalog.js?v=account4';
 export function fresh(now) {
     return {
         version: 1,
