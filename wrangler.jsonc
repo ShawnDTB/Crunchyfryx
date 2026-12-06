@@ -8,6 +8,7 @@
     { "pattern": "www.crunchyfryx.com", "custom_domain": true },
     { "pattern": "crunchyfryx.com", "custom_domain": true }
   ],
+  "services": [{"binding":"GAME","service":"crunchyfryx-game"}],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

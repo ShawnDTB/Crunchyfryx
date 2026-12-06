@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=factory2';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=factory2';
-import { apiClient } from '../api-client/client.js?v=factory2';
-import { mount } from './view.js?v=factory2';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=private3';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=private3';
+import { apiClient } from '../api-client/client.js?v=private3';
+import { mount } from './view.js?v=private3';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -63,6 +63,11 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
   }
   function practice(message) {
+    if (!panel && location.hostname==='www.crunchyfryx.com') {
+      root.replaceChildren();
+      location.replace('/play/');
+      return;
+    }
     epoch++; cloud=null; token=null; pending=null; buffered=0; inFlight=false; polling=false;
     say(message); draw(); accountDetails();
   }
@@ -96,7 +101,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       draw(); if (first) accountDetails();
     } catch(e) {
       if (generation!==epoch) return;
-      if (cloud && [401,403].includes(e.status)) practice('Session ended. Local practice is open. Reconnect to return to your cloud kitchen.');
+      if ((cloud || !panel && location.hostname==='www.crunchyfryx.com') && [401,403].includes(e.status)) practice('Session ended. Local practice is open. Reconnect to return to your cloud kitchen.');
       else if (cloud || panel && token) say('Cloud connection interrupted. Retrying.');
     } finally {if (generation===epoch) polling=false;}
   }
@@ -241,7 +246,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       }
       accountDetails();
       if (new URLSearchParams(location.search).get('signin')==='cancelled') say('Sign-in cancelled. Your guest kitchen is still here.');}
-    catch { say('Local practice · cloud services unavailable.'); }
+    catch (e) { if ([401,403].includes(e.status)) return practice('Sign in required.'); say('Local practice · cloud services unavailable.'); }
   }, async authorized(newToken) {
     if (!newToken) {practice('Local practice · share identity for cloud play.');return;}
     // A refreshed Helper token can belong to a different viewer. Resolve it before using a saved outbox.

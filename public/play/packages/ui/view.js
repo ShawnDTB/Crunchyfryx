@@ -1,5 +1,5 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=factory2';
-import { heroArt,upgradeArt } from './art.js?v=factory2';
+import { upgrades, achievements } from '../game-config/catalog.js?v=private3';
+import { heroArt,upgradeArt } from './art.js?v=private3';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
 export function mount(root,panel) {
   root.innerHTML = `
