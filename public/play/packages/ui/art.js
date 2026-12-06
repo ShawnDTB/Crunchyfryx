@@ -1,4 +1,4 @@
-import { sprites } from './sprites.js?v=account5';
+import { sprites } from './sprites.js?v=account6';
 // Rascal can replace these temporary illustrations one at a time.
 function pixelArt(id, className) {
   return '<img class="'+className+' pixel-art" alt="" draggable="false" src="'+sprites[id]+'">';

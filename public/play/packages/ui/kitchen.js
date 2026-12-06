@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account5';
-import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account5';
-import { apiClient } from '../api-client/client.js?v=account5';
-import { mount } from './view.js?v=account5';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=account6';
+import { fresh, settle, valid, apply, rates, price } from '../game-engine/engine.js?v=account6';
+import { apiClient } from '../api-client/client.js?v=account6';
+import { mount } from './view.js?v=account6';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -123,6 +123,10 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
         } catch {pending=null;buffered=0;}
         say(sandbox?'Local test account':'');
         if (pending || buffered) void flush();
+        else if (privateWeb && s.claimDue) {
+          lastClaim=Date.now();
+          await flush({kind:'claim'});
+        }
       }
       draw(); if (first) {accountDetails();if (connected) void basket();}
     } catch(e) {
