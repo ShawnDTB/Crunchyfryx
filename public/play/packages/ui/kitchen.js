@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=quick9';
-import { fresh, settle, valid, apply, rates, quote, kitchenBonus } from '../game-engine/engine.js?v=quick9';
-import { apiClient } from '../api-client/client.js?v=quick9';
-import { mount } from './view.js?v=quick9';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=live10';
+import { fresh, settle, valid, apply, rates, quote, kitchenBonus } from '../game-engine/engine.js?v=live10';
+import { apiClient } from '../api-client/client.js?v=live10';
+import { mount } from './view.js?v=live10';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -115,25 +115,76 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     } else say('Up to date. Passive fries accrue from the last save.');
     draw();
   };
+  // The rolling display never feeds the economy or the save payload.
+  const recent=[], reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let expiry, baseRate=0, pulse, side=1;
+  function updateRate() {
+    clearTimeout(expiry);
+    const now=performance.now();
+    while(recent.length && recent[0].until<=now) recent.shift();
+    const active=recent.reduce((sum,serve)=>sum+serve.amount,0);
+    el('manual').textContent=fmt(active);
+    el('live-rate').textContent=fmt(baseRate+active);
+    if (recent.length) expiry=setTimeout(updateRate,Math.max(1,Math.ceil(recent[0].until-now)));
+  }
+  function resetRate() {
+    recent.length=0;
+    clearTimeout(expiry);
+    pulse?.cancel();
+    for(const pop of root.querySelectorAll('.fry-pop')) pop.remove();
+  }
+  function celebrate(amount) {
+    recent.push({amount,until:performance.now()+1000});
+    if (reduceMotion.matches) return;
+    const button=el('serve'), art=button.querySelector('.ff-mascot');
+    pulse?.cancel();
+    pulse=art.animate([
+      {transform:'scale(1.055,.91)'},
+      {transform:'translateY(-5px) scale(.97,1.055)',offset:.46},
+      {transform:'none'}
+    ],{duration:210,easing:'ease-out'});
+    const pop=document.createElement('span');
+    pop.className='fry-pop';
+    pop.setAttribute('aria-hidden','true');
+    pop.textContent='+'+fmt(amount);
+    side=-side;
+    pop.style[side<0?'left':'right']='0';
+    if (button.querySelectorAll('.fry-pop').length>=6) button.querySelector('.fry-pop').remove();
+    button.append(pop);
+    const lift=pop.animate([
+      {transform:'scale(.8)',opacity:.7},
+      {transform:'translateY(-12px) scale(1.08)',opacity:1,offset:.23},
+      {transform:'translate('+side*15+'px,-62px)',opacity:0}
+    ],{duration:610,easing:'ease-out'});
+    lift.onfinish=lift.oncancel=()=>pop.remove();
+  }
+  // Balance changes each tap. Only rewrite item descriptions when a level or quantity changes.
+  const rendered=new Map();
   function draw() {
     saveStatus();
     const s=showState(), production=rates(s);
     el('balance').textContent=fmt(s.balance); el('tap').textContent='+'+production.tap;
+    baseRate=production.passive;updateRate();
     el('passive').textContent=fmt(production.passive); el('lifetime').textContent=fmt(s.lifetime);
     const label=cloud?(sandbox?'Local test kitchen':cloud.displayName || 'My account'):panel && canLink?.()?'Link Twitch':'Guest kitchen';
     if(el('account').textContent!==label) el('account').textContent=label;
     el('bonus').textContent='Kitchen bonus +'+kitchenBonus(s)+'%';
     let finished=0;
+    const levelsKey=upgrades.map(u=>s.levels[u.id]||0).join(',');
     for (const u of upgrades) {
       const level=s.levels[u.id]||0, {count,cost}=quote(u,level,BigInt(s.balance),quantity), locked=u.prerequisite && !s.levels[u.prerequisite];
       const b=root.querySelector('[data-buy="'+u.id+'"]');
-      b.disabled=!!locked || level>=u.max || BigInt(s.balance)<cost;
+      const disabled=!!locked || level>=u.max || BigInt(s.balance)<cost;
+      if (b.disabled!==disabled) b.disabled=disabled;
+      if (level>=u.max) finished++;
+      const key=levelsKey+'|'+quantity+'|'+count;
+      if (rendered.get(u.id)===key) continue;
+      rendered.set(u.id,key);
       b.textContent=locked?'Get '+upgrades.find(v=>v.id===u.prerequisite).name:level>=u.max?'Max level':(quantity!==1?'×'+count+' · ':'')+fmt(cost)+' fries';
       b.title=u.description; b.setAttribute('aria-label','Buy '+u.name+' · '+b.textContent);
       const row=rows.get(u.id);
       const maxed=level>=u.max;
       const destination=maxed?el('shelf'):root.querySelector('.shop-list');
-      if (maxed) finished++;
       if (row.parentElement!==destination) {
         const following=upgrades.slice(upgrades.indexOf(u)+1).map(v=>rows.get(v.id)).find(r=>r.parentElement===destination);
         destination.insertBefore(row,following||null);
@@ -151,8 +202,10 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
         row.querySelector('.item-copy p').firstChild.textContent=effect.join(' · ');
       }
     }
+    if (!finished && el('collection').open) el('collection').close();
     el('completed').hidden=!finished;
-    el('completed-title').textContent='Maxed out ('+finished+'/'+upgrades.length+')';
+    const title='Maxed out ('+finished+'/'+upgrades.length+')';
+    if (el('completed-title').textContent!==title) el('completed-title').textContent=title;
     if (!panel) {
       const next=achievements.find(a=>BigInt(s.lifetime)<BigInt(a.at));
       el('target').textContent=next ? next.name+' / '+fmt(BigInt(next.at)-BigInt(s.lifetime))+' to go' : 'All milestones earned!';
@@ -160,11 +213,14 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
     for (const node of root.querySelectorAll('[data-at]')) {
       const earned=BigInt(s.lifetime)>=BigInt(node.dataset.at);
+      if (node.dataset.earned===String(earned)) continue;
+      node.dataset.earned=String(earned);
       node.classList.toggle('earned',earned);
       node.querySelector('small').textContent=earned?'· Earned':'· '+fmt(node.dataset.at)+(node.dataset.at==='1'?' fry':' fries');
     }
   }
   function practice(message) {
+    resetRate();
     if (!panel && location.hostname==='www.crunchyfryx.com') {
       root.replaceChildren();
       location.replace('/play/');
@@ -190,6 +246,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       const s=await api('/player');
       if (generation!==epoch || pending || buffered || inFlight || cloud && cloud.revision>s.revision) return;
       const first=!cloud;
+      if (first) resetRate();
       adopt(s);
       if (first) {
         try {
@@ -266,13 +323,11 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
   }
   el('serve').onclick=()=>{
+    const amount=rates(showState()).tap;
     if (cloud) {
       if (!queue({kind:'serve',count:1})) {say('This batch is full. Waiting for the kitchen to save.');return;}
     } else {guest=apply(guest,{kind:'serve',count:1},Date.now());saveGuest();}
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const art=el('serve').querySelector('.ff-mascot');
-      art.animate([{transform:'scale(.94)'},{transform:'translateY(-5px) scale(1.04)'},{transform:'none'}],{duration:190});
-    }
+    celebrate(amount);
     draw();
   };
   for (const b of root.querySelectorAll('[data-buy]')) b.onclick=()=>{
@@ -406,7 +461,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     say('Connecting to your Twitch save.');
     remember();
     clearTimeout(purchaseTimer);purchaseDue=0;
-    lastSave='';epoch++;pending=null;buffered=0;inFlight=false;polling=false;cloud=null;token=newToken;
+    resetRate();lastSave='';epoch++;pending=null;buffered=0;inFlight=false;polling=false;cloud=null;token=newToken;
     draw();accountDetails();
     await loadPlayer();
     draw();

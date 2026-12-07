@@ -1,4 +1,4 @@
-import { upgrades, rules } from '../game-config/catalog.js?v=quick9';
+import { upgrades, rules } from '../game-config/catalog.js?v=live10';
 export function fresh(now) {
     return {
         version: 1,
