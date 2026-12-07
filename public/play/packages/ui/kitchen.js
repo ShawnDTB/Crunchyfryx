@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=live10';
-import { fresh, settle, valid, apply, rates, quote, kitchenBonus } from '../game-engine/engine.js?v=live10';
-import { apiClient } from '../api-client/client.js?v=live10';
-import { mount } from './view.js?v=live10';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=guide11';
+import { fresh, settle, valid, apply, rates, quote, kitchenBonus } from '../game-engine/engine.js?v=guide11';
+import { apiClient } from '../api-client/client.js?v=guide11';
+import { mount } from './view.js?v=guide11';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');

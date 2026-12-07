@@ -41,17 +41,6 @@
 @media(max-width:380px){.mast .wordmark{font-size:1.25rem}.mast .wordstar{display:none}}
 
 html{scrollbar-gutter:stable}
-.outer>.help{margin-top:1.6rem;background:var(--paper);border:1px solid var(--line);border-radius:1rem;overflow:hidden}
-.outer>.help summary{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.4rem;color:var(--berry);list-style:none}
-.outer>.help summary::-webkit-details-marker{display:none}
-.outer>.help summary:after{content:'+';font-size:1.4rem;line-height:1}
-.outer>.help[open] summary:after{content:'−'}
-.outer>.help summary:focus-visible{outline-offset:-4px;border-radius:1rem}
-.outer>.help summary:hover,.outer>.help[open] summary{background:#fce4ee}
-.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:1.4rem;gap:1.5rem}
-.guide-steps h3{font-size:1rem;margin:0}.guide-steps p{margin:.35rem 0 0;color:var(--muted)}
-@media(max-width:780px){.guide-steps{grid-template-columns:1fr;gap:1rem;padding:1rem}.outer>.help summary{padding:1rem}}
-
 /* Keep the counter independent of changing shop content. */
 html{scrollbar-gutter:stable}
 .outer>.game-title{padding:1rem 0}
@@ -59,7 +48,6 @@ html{scrollbar-gutter:stable}
 .outer>.game-title p{display:none}
 .outer>.save-strip{margin-top:1.4rem}
 .outer>#message:empty{display:none}
-.outer>.help{margin-top:.85rem}
 .outer>.stations .counter{min-width:0;width:100%}
 @media(min-width:781px) and (min-height:760px){.outer>.stations .counter{position:sticky;top:1rem}}
 @media(max-width:780px){.outer>.game-title{padding:.75rem 0}.outer .serve{margin:.25rem auto}}

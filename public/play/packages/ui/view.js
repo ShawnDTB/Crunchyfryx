@@ -1,6 +1,44 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=live10';
-import { heroArt,upgradeArt } from './art.js?v=live10';
+import { upgrades, achievements, rules } from '../game-config/catalog.js?v=guide11';
+import { heroArt,upgradeArt } from './art.js?v=guide11';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
+function playGuide(panel) {
+  const basket=upgrades.find(u=>u.id==='basket');
+  const peeler=upgrades.find(u=>u.id==='peeler');
+  return `<details class="help"><summary>How to play</summary>
+    <div class="guide-body">
+      <h2>Your first batch</h2>
+      <ol class="guide-steps">
+        <li><h3>Serve your first fry</h3><p>Tap the fries or the <strong>Serve fries</strong> button. On a keyboard, focus the button and press Space or Enter. The + number is what you earn each time.</p></li>
+        <li><h3>Make each tap count</h3><p>Spend <strong>${basket.baseCost} fries</strong> on your first ${basket.name} in ${panel?'the Shop tab':'the upgrade shop'}. Now each serve earns ${1+basket.tap} fries. Earn another ${peeler.baseCost} for your next upgrade.</p></li>
+        <li><h3>Keep cooking hands-free</h3><p>Buy a <strong>${peeler.name}</strong> for ${peeler.baseCost} fries. It earns ${peeler.passive} fry per second, even when you stop clicking. Peelers and fryers cook for up to ${rules.offlineSeconds/3600} hours while you’re away.</p></li>
+      </ol>
+      <h2>Kitchen questions</h2>
+      <details><summary>Why does my per-second number go up and down?</summary>
+        <p><strong>Passive</strong> is what your equipment makes every second. <strong>From clicks</strong> counts the fries you served in the last second. Add them together to get your live rate.</p>
+        <p>With one basket and one peeler, three taps in a second give you <strong>6 from clicks + 1 passive = 7 fries per second</strong>. Stop tapping and the rate settles back to 1. You keep every fry you earned.</p>
+      </details>
+      <details><summary>Should I buy 1, 5 or Max?</summary>
+        <p>Choose a quantity, then press the price on the upgrade you want. The price covers the whole purchase. Each level costs more than the last.</p>
+        <ul><li><strong>1</strong> buys the next level.</li><li><strong>5</strong> buys five levels, or all remaining levels if fewer than five are left. You need enough fries for the whole group.</li><li><strong>Max</strong> buys as many levels as you can afford for that one item.</li></ul>
+        <p>If a button names another upgrade, buy that one first to unlock it.</p>
+      </details>
+      <details><summary>What happens when I max out an upgrade?</summary>
+        <p>Every fifth level on an item adds 5% to both your base fries per serve and passive rate. Its final level adds another 15% on top of that. Bonuses add together, then rates round down to whole fries.</p>
+        <p>Finished items move to <strong>Maxed out</strong> in the shop. Open it to see your collection. Everything inside keeps working, even when you close it.</p>
+      </details>
+      <details><summary>When is it safe to close the game?</summary>
+        <p>When signed in, serves autosave every 5 seconds. Rapid purchases save together after a short pause. Passive earnings are saved about once a minute and calculated from your last save when you return.</p>
+        <p>Leaving now? Press <strong>Save now</strong> below the game. Wait for <strong>Last save</strong> or an up-to-date confirmation. If you see a retry message, keep the game open until it reconnects.</p>
+        <p>${panel?'Use <strong>Link Twitch</strong> and share your identity to open your website save. Practice stays in this browser and does not merge with your Twitch save.':'Use the same Twitch account on each device to continue your kitchen. If you’re playing in practice mode, your progress stays in this browser.'}</p>
+      </details>
+      <details><summary>Does spending fries hurt our community goal?</summary>
+        <p>No. Spending only lowers <strong>fries ready to spend</strong>. Your lifetime total, milestones and contributions to the Community Fry Basket stay intact. Both manual and passive fries count when saved to your Twitch account.</p>
+        <p>Fries are just for the game. They have no cash value and are separate from Twitch Channel Points.</p>
+      </details>
+    </div>
+  </details>`;
+}
+
 export function mount(root,panel) {
   root.innerHTML = `
   <header class="game-title"><div><h1>Fry <em>Factory</em></h1><p>Serve fries, upgrade your kitchen and keep cooking while you’re away.</p></div>
@@ -29,7 +67,6 @@ export function mount(root,panel) {
         <p>These upgrades keep working and still boost your kitchen.</p>
         <div id="shelf"></div>
       </dialog></div>
-    <details class="help"><summary>How to play</summary><p>Serve fries and spend them on equipment. Peelers and fryers keep cooking for up to four hours away. Buy the upgrade named on a locked button to unlock the next tier. Finished equipment keeps working in Maxed out.</p><p>Practice saves in your browser after each action. Signed-in serves sync every 5 seconds and rapid upgrades save together after a short pause. Idle production is calculated from your last save and banked about once a minute. Use Save now before leaving to send queued serves.</p><p>Fries you earn while signed in count toward community goals. Fries have no cash value and are separate from Channel Points.</p></details>
   </section></div>
   <section class="community" data-section="community"><div class="section-top" id="basket-title"><h2>Community fry basket</h2><span id="event"></span></div>
     <p id="goal-text">Connecting to the community kitchen…</p><progress id="goal" max="100" value="0" aria-label="Community milestone"></progress>
@@ -59,20 +96,11 @@ export function mount(root,panel) {
     if(e.key==='Escape' && collection.open) {e.preventDefault();toggleShelf(false);}
   });
   wide.addEventListener('change',()=>{if(collection.open) toggleShelf(false);});
-  if (!panel) {
-    // Keep expanding instructions outside the shared counter/shop grid row.
-    const guide=root.querySelector('.help');
-    root.querySelector('.stations').after(root.querySelector('.save-strip'),root.querySelector('#message'),guide);
-    guide.innerHTML=`<summary>How to play</summary>
-      <div class="guide-steps">
-        <div><h3>Serve your first batch</h3><p>Tap the fries or press Space with the button focused. Per second combines passive production with fries served in the last second. Spend your first 8 fries on a Fry Basket to double each serve. Buy 5 buys up to five remaining levels. Max buys as many as you can afford.</p></div>
-        <div><h3>Keep cooking</h3><p>A Potato Peeler costs 20 fries and earns one fry per second. Peelers and fryers keep working for up to four hours while you’re away.</p></div>
-        <div><h3>Fill the community basket</h3><p>Signed-in production counts toward the shared goal. Buying upgrades won’t lower your lifetime total or your contribution.</p></div>
-      </div>`;
-  }
+  // Keep help outside the counter grid and available from all panel tabs.
+  root.querySelector('.stations').after(root.querySelector('.save-strip'),root.querySelector('#message'));
+  root.querySelector('#message').insertAdjacentHTML('afterend',playGuide(panel));
   if (panel) {
     root.classList.add('compact');
-    root.querySelector('.stations').after(root.querySelector('.save-strip'),root.querySelector('#message'));
     function select(section) {
       for (const tab of root.querySelectorAll('[data-tab]')) tab.setAttribute('aria-pressed',String(tab.dataset.tab===section));
       for (const block of root.querySelectorAll('[data-section]')) block.hidden=block.dataset.section!==section;

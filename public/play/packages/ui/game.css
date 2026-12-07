@@ -75,3 +75,31 @@ summary{cursor:pointer;font-weight:700;padding:.55rem 0}.help p,.account-box p{f
 .shop .buy:enabled:active{transform:translateY(2px)}
 .compact .quantities{margin:.35rem 0}
 .compact .buy{min-width:0}
+
+/* Shared website and panel field guide. */
+#game>.help{margin:.85rem 0;background:var(--paper);border:1px solid var(--line);border-radius:1rem;overflow:hidden}
+.help summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem;color:var(--berry);list-style:none;min-height:46px;line-height:1.35}
+.help>summary{padding:1rem 1.4rem}
+.help summary::-webkit-details-marker{display:none}
+.help summary::after{content:'+';font-size:1.35rem;line-height:1}
+.help[open]>summary::after,.guide-body details[open]>summary::after{content:'−'}
+.help summary:focus-visible{outline-offset:-4px;border-radius:.65rem}
+.help>summary:hover,.help[open]>summary{background:#fce4ee}
+.guide-body{padding:1.35rem 1.4rem .65rem;color:var(--muted)}
+.guide-body h2{font:bold 1.5rem/1.15 Georgia,serif;color:var(--ink);margin:0 0 .75rem}
+.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin:0 0 1.5rem;padding:0;list-style:none;counter-reset:batch}
+.guide-steps li{counter-increment:batch}
+.guide-steps h3{display:flex;align-items:center;gap:.55rem;font-size:1rem;margin:0;color:var(--ink)}
+.guide-steps h3::before{content:counter(batch);display:grid;place-items:center;width:1.85rem;height:1.85rem;flex:none;border-radius:50%;background:var(--gold);color:var(--ink)}
+.guide-body p{margin:.45rem 0 0}
+.guide-body strong{color:var(--ink)}
+.guide-body details{border-top:1px solid var(--line)}
+.guide-body details[open]{padding-bottom:1rem}
+.guide-body details p,.guide-body ul{max-width:73ch}
+.guide-body ul{padding-left:1.3rem;margin:.65rem 0;font-size:.96rem;line-height:1.55}
+.guide-body li+li:not(.guide-steps>li){margin-top:.35rem}
+.guide-body summary:hover{text-decoration:underline;text-underline-offset:.2rem}
+@media(max-width:780px){.guide-steps{grid-template-columns:1fr;gap:1rem}.guide-body{padding:1rem 1rem .5rem}.help>summary{padding:.85rem 1rem}}
+.compact .guide-body{padding:.8rem .7rem .4rem}
+.compact .help summary,.compact .guide-body p,.compact .guide-body ul{font-size:.87rem}
+.compact .guide-body h2{font-size:1.25rem}
