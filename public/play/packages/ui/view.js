@@ -1,5 +1,5 @@
-import { upgrades, achievements } from '../game-config/catalog.js?v=guide7';
-import { heroArt,upgradeArt } from './art.js?v=guide7';
+import { upgrades, achievements } from '../game-config/catalog.js?v=mastery8';
+import { heroArt,upgradeArt } from './art.js?v=mastery8';
 const icons = { serve:'✦', passive:'◷', lifetime:'✧' };
 export function mount(root,panel) {
   root.innerHTML = `
@@ -7,6 +7,7 @@ export function mount(root,panel) {
     <div class="identity"><button type="button" class="account" id="account" aria-controls="account-box">Guest kitchen</button>
     <a hidden id="signin" href="/api/v1/auth/twitch"><svg class="twitch-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.57 0 1.29 4.29v15.42h5.14V24l4.29-4.29h3.43L21.86 12V0H5.57Zm14.58 11.14-3.43 3.43h-3.43l-3 3v-3H6.86V1.71h13.29v9.43Zm-3.43-6.43H15v5.15h1.72V4.71Zm-4.72 0h-1.71v5.15H12V4.71Z"/></svg> Sign in with Twitch</a>
     <small hidden id="save-note">Twitch opens a separate save. Guest fries stay here.</small></div></header>
+  <div class="save-strip"><span id="save-state" role="status"></span><button id="save-now" type="button">Save now</button></div>
   <p class="message" id="message" role="status"></p>
   <nav class="panel-tabs" aria-label="Game sections"><button data-tab="kitchen" aria-pressed="true">Kitchen</button><button data-tab="shop">Shop</button><button data-tab="community">Basket</button></nav>
   <div class="stations">
@@ -16,10 +17,12 @@ export function mount(root,panel) {
     ${panel?"":'<div class="next"><div id="target"></div><progress id="track" aria-label="Next milestone" max="100" value="0"></progress></div>'}<div class="ticket"><div><span>`+icons.passive+` Per second</span><strong id="passive">0</strong></div><div><span>`+icons.lifetime+` Lifetime fries</span><strong id="lifetime">0</strong></div></div>
   </section>
   <section class="shop" data-section="shop"><div class="section-top"><h2>Upgrade shop</h2>${panel?"":'<img src="../assets/potato-heart.webp" alt="" width="44" height="44">'}</div>
+    <div class="boost"><strong id="bonus"></strong><span>Every fifth level adds 5% to both base rates. Max an item for another 15%. Rates round down.</span></div>
     <div class="shop-list">`+upgrades.map(u=>`<article class="item">`+upgradeArt(u.id)+`<div class="item-copy"><h3>`+u.name+`</h3><p>`+
-      (u.tap?'+'+u.tap+' per serve':'+'+u.passive+' per second')+` <span class="level" id="level-`+u.id+`"></span></p></div>
+      (u.tap?'+'+u.tap+' per serve':'+'+u.passive+' per second')+` <span class="level" id="level-`+u.id+`"></span></p><small class="next-bonus"></small></div>
       <button type="button" class="buy" data-buy="`+u.id+`" aria-label="Buy `+u.name+`"></button></article>`).join('')+`</div>
-    <details class="help"><summary>How to play</summary><p>Serve fries and spend them on equipment. Peelers and fryers keep cooking for up to four hours away. Buy the upgrade named on a locked button to unlock the next tier.</p><p>Fries you earn while signed in count toward community goals. Fries have no cash value and are separate from Channel Points.</p></details>
+    <details id="completed" hidden><summary id="completed-title"></summary><div id="shelf"></div></details>
+    <details class="help"><summary>How to play</summary><p>Serve fries and spend them on equipment. Peelers and fryers keep cooking for up to four hours away. Buy the upgrade named on a locked button to unlock the next tier. Finished equipment keeps working in Maxed out.</p><p>Practice saves in your browser after each action. Signed-in serves sync every 5 seconds and purchases save immediately. Idle production is calculated from your last save and banked about once a minute. Use Save now before leaving to send queued serves.</p><p>Fries you earn while signed in count toward community goals. Fries have no cash value and are separate from Channel Points.</p></details>
   </section></div>
   <section class="community" data-section="community"><div class="section-top" id="basket-title"><h2>Community fry basket</h2><span id="event"></span></div>
     <p id="goal-text">Connecting to the community kitchen…</p><progress id="goal" max="100" value="0" aria-label="Community milestone"></progress>
@@ -36,7 +39,7 @@ export function mount(root,panel) {
       <div class="guide-steps">
         <div><h3>Serve your first batch</h3><p>Tap the fries or press Space with the button focused. Spend your first 8 fries on a Fry Basket to double each serve.</p></div>
         <div><h3>Keep cooking</h3><p>A Potato Peeler costs 20 fries and earns one fry per second. Peelers and fryers keep working for up to four hours while you’re away.</p></div>
-        <div><h3>Fill the community basket</h3><p>Every fry you earn counts toward the shared goal. Buying upgrades won’t lower your lifetime total or your contribution.</p></div>
+        <div><h3>Fill the community basket</h3><p>Signed-in production counts toward the shared goal. Buying upgrades won’t lower your lifetime total or your contribution.</p></div>
       </div>`;
   }
   if (panel) {

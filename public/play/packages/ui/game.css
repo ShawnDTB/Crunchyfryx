@@ -20,3 +20,24 @@ summary{cursor:pointer;font-weight:700;padding:.55rem 0}.help p,.account-box p{f
 .panel-body{background:var(--paper)}.compact{padding:.6rem;max-width:42rem;margin:auto}.compact .game-title{padding:0 0 .5rem}.compact .game-title h1{font-size:1.95rem}.compact .game-title p,.compact .game-foot{display:none}.compact .panel-tabs{display:flex;margin:0 0 .5rem;gap:.3rem}.panel-tabs button{flex:1;min-height:44px}.panel-tabs [aria-pressed=true]{background:var(--ink);color:#fff}.compact .stations{display:block}.compact .counter{box-shadow:none}.compact .counter-head{padding:.45rem}.compact .serve{--fry-art-size:7rem;margin:.1rem auto .65rem}.compact .balance{font-size:2.2rem}.compact .ticket{padding:.55rem}.compact .community{margin:0}.compact .shop,.compact .community{padding:.7rem}.compact .section-top h2{font-size:1.45rem}.compact .item{padding:.6rem 0;--upgrade-art-size:2rem}.compact .community-details{display:block}.compact .message{font-size:.84rem}.compact .account-box{margin:.4rem 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.serve:active .ff-mascot,.serve:active .serve-label{transform:none}}
 .game-title h1 em{margin-left:.09em}
+
+.save-strip,.boost{display:flex;align-items:center;gap:.7rem;color:var(--muted);font-size:.9rem;line-height:1.35}
+.save-strip{min-height:3.4rem;justify-content:space-between;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+#save-now{flex:none;background:var(--paper);color:var(--berry);min-height:44px;font-weight:700}
+#save-now:hover,#save-now:focus-visible{background:var(--blush)}
+#save-now:disabled{opacity:.65}
+#message{display:flex;align-items:center;min-height:2.25rem;margin:0;font-size:.86rem}
+.boost{background:#fff1d4;border-radius:.8rem;padding:.65rem .8rem;margin:.7rem 0;align-items:start;flex-direction:column;gap:.15rem;font-size:.85rem}
+#bonus,.item .next-bonus{color:var(--berry);font-weight:bold}
+.item .next-bonus{display:block;font-size:.8rem}
+#completed{margin-top:.65rem;border-top:1px solid var(--line)}
+#completed summary{cursor:pointer;padding:.85rem 0;font-weight:bold;color:var(--berry)}
+.compact .save-strip{font-size:.77rem;min-height:3rem}
+.compact #message{font-size:.78rem;min-height:2.3rem}
+.compact .game-title{flex-direction:row;align-items:center;gap:.3rem}
+.compact .game-title h1{font-size:1.55rem}
+.compact .account{font-size:.8rem;padding:.4rem .65rem;overflow-wrap:anywhere;max-width:8rem}
+@media(max-width:480px){.save-strip{font-size:.8rem}#message{min-height:3.2rem}}
+
+@media(max-width:480px){.save-strip{min-height:4.6rem}}
+.compact .save-strip{min-height:4.2rem}

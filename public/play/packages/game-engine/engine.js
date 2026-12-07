@@ -1,4 +1,4 @@
-import { upgrades, rules } from '../game-config/catalog.js?v=guide7';
+import { upgrades, rules } from '../game-config/catalog.js?v=mastery8';
 export function fresh(now) {
     return {
         version: 1,
@@ -18,6 +18,12 @@ export function valid(s) {
         return item && Number.isInteger(n) && n >= 0 && n <= item.max;
     });
 }
+export function kitchenBonus(s) {
+    return upgrades.reduce((bonus, item)=>{
+        const level = s.levels[item.id] ?? 0;
+        return bonus + Math.floor(level / 5) * 5 + (level === item.max ? 15 : 0);
+    }, 0);
+}
 export function rates(s) {
     let tap = 1, passive = 0;
     for (const u of upgrades){
@@ -25,14 +31,15 @@ export function rates(s) {
         tap += n * u.tap;
         passive += n * u.passive;
     }
+    const multiplier = 100 + kitchenBonus(s);
     return {
-        tap,
-        passive
+        tap: Math.floor(tap * multiplier / 100),
+        passive: Math.floor(passive * multiplier / 100)
     };
 }
 export function price(u, level) {
     let cost = BigInt(u.baseCost);
-    for(let i = 0; i < level; i++)cost = (cost * BigInt(u.scale) + 99n) / 100n;
+    for(let i = 0; i < level; i++)cost = (cost * BigInt(i < 2 ? u.scale : u.lateScale) + 99n) / 100n;
     return cost;
 }
 function earn(s, n) {
