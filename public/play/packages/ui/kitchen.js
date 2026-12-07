@@ -1,7 +1,7 @@
-import { achievements, upgrades, rules } from '../game-config/catalog.js?v=mastery8';
-import { fresh, settle, valid, apply, rates, price, kitchenBonus } from '../game-engine/engine.js?v=mastery8';
-import { apiClient } from '../api-client/client.js?v=mastery8';
-import { mount } from './view.js?v=mastery8';
+import { achievements, upgrades, rules } from '../game-config/catalog.js?v=quick9';
+import { fresh, settle, valid, apply, rates, quote, kitchenBonus } from '../game-engine/engine.js?v=quick9';
+import { apiClient } from '../api-client/client.js?v=quick9';
+import { mount } from './view.js?v=quick9';
 
 export function kitchen({panel,origin='',link,canLink,offline=false}) {
   const root=document.getElementById('game');
@@ -53,15 +53,40 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
   }
   let cloud=null, token=null, epoch=0, pending=null, buffered=0, inFlight=false, polling=false, enabled=false, sandbox=false;
   let lastSnapshotAt=performance.now(), lastClaim=Date.now(), communityBusy=false;
-  let pendingSince=0;
+  let pendingSince=0, quantity=1, purchaseTimer, purchaseDue=0;
+  const serves=steps=>steps.reduce((total,a)=>total+(a.kind==='serve'?a.count:0),0);
+  function queue(step) {
+    const steps=buffered?.steps || [];
+    const last=steps.at(-1);
+    if (step.kind==='serve' && serves(steps)>=rules.maxBatch) return false;
+    if (last && last.kind===step.kind && last.item===step.item) last.count+=step.count;
+    else if (steps.length<rules.maxSteps) steps.push(step);
+    else return false;
+    buffered={kind:'batch',steps};
+    remember();
+    if (steps.length===rules.maxSteps || serves(steps)===rules.maxBatch) void flush();
+    else if (step.kind==='buy') {
+      clearTimeout(purchaseTimer);
+      purchaseDue=Date.now()+450;
+      purchaseTimer=setTimeout(()=>{if (cloud && buffered && !pending) void flush();},450);
+    }
+    return true;
+  }
+  for(const option of root.querySelectorAll('[data-qty]')) option.onclick=()=>{
+    quantity=Number(option.dataset.qty);
+    for(const other of root.querySelectorAll('[data-qty]')) other.setAttribute('aria-pressed',String(option===other));
+    draw();
+  };
   const api=apiClient(origin,panel,()=>token);
   function adopt(s) { cloud=s;lastSave=clock(s.savedAt ?? s.serverTime); lastSnapshotAt=performance.now(); }
   function showState() {
     if (!cloud) return settle(guest,Date.now());
     const at=cloud.serverTime+Math.max(0,Math.floor(performance.now()-lastSnapshotAt));
     let s=settle(cloud.state,at);
-    for (const n of [pending?.action.kind==='serve'?pending.action.count:0,buffered]) {
-      if (n>0) s=apply(s,{kind:'serve',count:n},at);
+    for (const action of [pending?.action,buffered]) {
+      if (!action) continue;
+      try { s=apply(s,action,at); }
+      catch { break; } // The server reconciles stale purchases from another session.
     }
     return s;
   }
@@ -71,7 +96,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     let label=cloud?'Autosave: serves every 5s, idle ~1m':'Browser autosave';
     if (lastSave) label+=' · Last save '+lastSave;
     if (!cloud && !storage) label='Storage unavailable';
-    if (cloud && buffered) label='Unsaved serves · Autosave every 5s';
+    if (cloud && buffered) label=buffered.steps.some(a=>a.kind==='buy')?'Upgrades queued':'Unsaved serves · Autosave every 5s';
     if (cloud && pending) label=saveFailed?'Save pending · Retrying':'Save queued';
     if (inFlight) label='Saving…';
     if (state.textContent!==label) state.textContent=label;
@@ -100,10 +125,10 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     el('bonus').textContent='Kitchen bonus +'+kitchenBonus(s)+'%';
     let finished=0;
     for (const u of upgrades) {
-      const level=s.levels[u.id]||0, cost=price(u,level), locked=u.prerequisite && !s.levels[u.prerequisite];
+      const level=s.levels[u.id]||0, {count,cost}=quote(u,level,BigInt(s.balance),quantity), locked=u.prerequisite && !s.levels[u.prerequisite];
       const b=root.querySelector('[data-buy="'+u.id+'"]');
-      b.disabled=!!locked || level>=u.max || BigInt(s.balance)<cost || !!pending && pending.action.kind==='buy';
-      b.textContent=locked?'Get '+upgrades.find(v=>v.id===u.prerequisite).name:level>=u.max?'Max level':fmt(cost)+' fries';
+      b.disabled=!!locked || level>=u.max || BigInt(s.balance)<cost;
+      b.textContent=locked?'Get '+upgrades.find(v=>v.id===u.prerequisite).name:level>=u.max?'Max level':(quantity!==1?'×'+count+' · ':'')+fmt(cost)+' fries';
       b.title=u.description; b.setAttribute('aria-label','Buy '+u.name+' · '+b.textContent);
       const row=rows.get(u.id);
       const maxed=level>=u.max;
@@ -119,7 +144,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       hint.textContent=maxed?'Mastered':locked?'':'Lv '+nextLevel+' gives +'+(nextLevel===u.max?20:5)+'% kitchen bonus';
       if (maxed) row.querySelector('.item-copy p').firstChild.textContent='Maxed';
       if (!maxed) {
-        const next=rates({...s,levels:{...s.levels,[u.id]:level+1}});
+        const next=rates({...s,levels:{...s.levels,[u.id]:level+count}});
         const effect=[];
         if(next.tap>production.tap) effect.push('+'+(next.tap-production.tap)+' per serve');
         if(next.passive>production.passive) effect.push('+'+(next.passive-production.passive)+'/sec');
@@ -145,6 +170,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       location.replace('/play/');
       return;
     }
+    clearTimeout(purchaseTimer);purchaseDue=0;
     lastSave=storage && guest.lifetime!=='0'?clock(guest.settled):'';epoch++; cloud=null; token=null; pending=null; buffered=0; inFlight=false; polling=false;
     say(message); draw(); accountDetails();
   }
@@ -170,7 +196,9 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
           const saved=JSON.parse(sessionStorage.getItem('fries.pending.'+s.player)||'null');
           pendingSince=saved?.pendingSince||0;
           pending=saved?.pending?.action && Date.now()-pendingSince<3600000 ? saved.pending : null;
-          buffered=Number.isInteger(saved?.buffered) && saved.buffered>0 && saved.buffered<=rules.maxBatch ? saved.buffered : 0;
+          const old=saved?.buffered;
+          buffered=Number.isInteger(old) && old>0 && old<=rules.maxBatch ? {kind:'batch',steps:[{kind:'serve',count:old}]} :
+            old?.kind==='batch' && Array.isArray(old.steps) && old.steps.length<=rules.maxSteps && old.steps.every(a=>a && ['serve','buy'].includes(a.kind) && Number.isInteger(a.count) && a.count>0 && a.count<=100) ? old : null;
         } catch {pending=null;buffered=0;}
         say(sandbox?'Local test account':'');
         if (pending || buffered) void flush();
@@ -192,9 +220,9 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     if (!cloud || inFlight) return false;
     if (!pending) {
       if (!action && !buffered) return true;
-      pending=command(action || {kind:'serve',count:buffered});
+      pending=command(action || buffered);
       pendingSince=Date.now();
-      if (!action) buffered=0;
+      if (!action) {buffered=null;clearTimeout(purchaseTimer);purchaseDue=0;}
       remember();
     }
     inFlight=true;saveFailed=false;saveStatus();
@@ -208,11 +236,21 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
       if (generation!==epoch) return false;
       if (e.status===401 || e.status===403) {remember();practice('Session ended. Reconnect to resume your cloud kitchen.');return false;}
       if ([400,409,422,429].includes(e.status)) {
-        pending=null; remember();
         const reply=await api('/player').catch(()=>null);
         if (generation!==epoch) return false;
         if (reply) adopt(reply);
-        if ([409,429].includes(e.status) && sent.action.kind==='serve' && Date.now()-pendingSince<3600000) {
+        pending=null;
+        // Atomic rejection leaves every serve uncredited. Keep those taps, but
+        // never substitute a more expensive level for one the player selected.
+        if (e.status===422 && sent.action.kind==='batch') {
+          const count=serves(sent.action.steps);
+          if (count) {
+            pending=command({kind:'serve',count});
+            pendingSince=Date.now();
+          }
+        }
+        remember();
+        if ([409,429].includes(e.status) && ['serve','batch'].includes(sent.action.kind) && Date.now()-pendingSince<3600000) {
           // Keep the original id. A prior success is still recognized by the receipt ledger.
           pending={...sent,revision:reply?.revision ?? sent.revision};saveFailed=true;remember();
         }
@@ -220,13 +258,16 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
           e.status===429?(pending?'Saving this batch again in a few seconds.':'Please wait a moment before trying again.'):'Purchase or action declined. Check your balance and unlocks.');
       } else {saveFailed=true;say('Connection interrupted. Your queued batch will retry with the same receipt.');}
       return false;
-    } finally {if (generation===epoch) {inFlight=false;draw();}}
+    } finally {
+      if (generation===epoch) {
+        inFlight=false;draw();
+        if (cloud && !pending && buffered && (document.hidden || purchaseDue && Date.now()>=purchaseDue)) void flush();
+      }
+    }
   }
   el('serve').onclick=()=>{
     if (cloud) {
-      if (buffered>=rules.maxBatch) {say('This batch is full. Waiting for the kitchen to save.');return;}
-      buffered++;remember();
-      if (buffered===rules.maxBatch) void flush();
+      if (!queue({kind:'serve',count:1})) {say('This batch is full. Waiting for the kitchen to save.');return;}
     } else {guest=apply(guest,{kind:'serve',count:1},Date.now());saveGuest();}
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const art=el('serve').querySelector('.ff-mascot');
@@ -234,17 +275,26 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     }
     draw();
   };
-  for (const b of root.querySelectorAll('[data-buy]')) b.onclick=async()=>{
-    const action={kind:'buy',item:b.dataset.buy};
+  for (const b of root.querySelectorAll('[data-buy]')) b.onclick=()=>{
+    const item=b.dataset.buy, u=upgrades.find(v=>v.id===item);
+    const state=showState(), level=state.levels[item]||0;
+    const {count,cost}=quote(u,level,BigInt(state.balance),quantity);
+    if (!count || BigInt(state.balance)<cost) return;
+    const step={kind:'buy',item,level,count};
     if (cloud) {
-      if (inFlight) {say('Finishing your current batch. Try the upgrade again in a moment.');return;}
-      if ((buffered || pending) && !await flush()) return;
-      if (cloud) await flush(action);
+      if (!queue(step)) {say('Let this batch finish saving.');return;}
     } else {
-      try {guest=apply(guest,action,Date.now());saveGuest();if(storage)say('Upgrade purchased · practice saved on this device.');}
-      catch {say('Earn a few more fries to buy this upgrade.');}
+      guest=apply(guest,{kind:'batch',steps:[step]},Date.now());
+      saveGuest();
     }
     draw();
+    const row=rows.get(item);
+    const maxed=level+count===u.max;
+    const target=maxed?el('completed-title'):row;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.animate([{backgroundColor:'#ffe2a1'},{backgroundColor:'transparent'}],{duration:420});
+    }
+    if (maxed) say(u.name+' maxed out! Your kitchen bonus went up.');
   };
   function button(text,fn,target='account-actions') {const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;el(target).append(b);}
   function accountDetails() {
@@ -255,7 +305,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     if (panel && cloud && location.hostname==='127.0.0.1' && location.search==='?demo=1') el('account-info').textContent='Simulated Twitch login. Progress saves to your local test database.';
     if (sandbox && cloud) el('account-info').textContent='This save uses the development database. Twitch is disconnected.';
     if (sandbox && !cloud) el('account-info').textContent='Practice saves in this browser. The local test kitchen uses the shared development database. Twitch is disconnected.';
-    if (cloud && !panel) button('Sign out',async()=>{try{if ((pending || buffered) && !await flush()) return;await api('/auth/logout',{});practice('Signed out · local practice resumed.');}catch{say('Sign-out failed. Try again.');}});
+    if (cloud && !panel) button('Sign out',async()=>{try{if ((pending || buffered) && (!await flush() || buffered || pending)) return;await api('/auth/logout',{});practice('Signed out · local practice resumed.');}catch{say('Sign-out failed. Try again.');}});
     if (!cloud && panel && canLink?.()) button('Share Twitch identity',link);
 
     if (!cloud && !panel && sandbox) button('Open local test kitchen',async()=>{
@@ -304,7 +354,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
   }
   settlePractice();
   setInterval(()=>{if (!document.hidden) draw();},500);
-  setInterval(()=>{if (cloud && (pending || buffered)) void flush();},5000);
+  setInterval(()=>{if (cloud && (pending || buffered && Date.now()>=purchaseDue)) void flush();},5000);
   setInterval(()=>{
     if (document.hidden || !cloud && !(panel && token)) return;
     if (cloud && !pending && !buffered && rates(cloud.state).passive && showState().settled-cloud.savedAt>=60000 && Date.now()-lastClaim>=15000) {
@@ -355,6 +405,7 @@ export function kitchen({panel,origin='',link,canLink,offline=false}) {
     if (cloud && newToken===token) return;
     say('Connecting to your Twitch save.');
     remember();
+    clearTimeout(purchaseTimer);purchaseDue=0;
     lastSave='';epoch++;pending=null;buffered=0;inFlight=false;polling=false;cloud=null;token=newToken;
     draw();accountDetails();
     await loadPlayer();

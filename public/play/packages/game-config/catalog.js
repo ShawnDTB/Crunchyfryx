@@ -1,6 +1,7 @@
 export const rules = {
     offlineSeconds: 4 * 3600,
     maxBatch: 40,
+    maxSteps: 20,
     tapsPerSecond: 8,
     scaleBase: 100
 };

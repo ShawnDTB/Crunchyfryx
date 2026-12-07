@@ -41,3 +41,12 @@ summary{cursor:pointer;font-weight:700;padding:.55rem 0}.help p,.account-box p{f
 
 @media(max-width:480px){.save-strip{min-height:4.6rem}}
 .compact .save-strip{min-height:4.2rem}
+
+.quantities{display:flex;align-items:center;gap:.3rem;margin:.65rem 0;font-size:.88rem;font-weight:bold}
+.quantities span{color:var(--muted);margin-right:.25rem}
+.quantities button{min-height:40px;min-width:44px;flex:1;padding:.35rem .55rem;border-radius:2rem}
+.quantities button[aria-pressed=true]{background:var(--berry);color:white;border-color:var(--berry)}
+.shop .buy{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:38%;min-height:44px}
+.shop .buy:enabled:active{transform:translateY(2px)}
+.compact .quantities{margin:.35rem 0}
+.compact .buy{min-width:0}

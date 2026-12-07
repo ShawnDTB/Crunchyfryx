@@ -1,4 +1,4 @@
-import { upgrades, rules } from '../game-config/catalog.js?v=mastery8';
+import { upgrades, rules } from '../game-config/catalog.js?v=quick9';
 export function fresh(now) {
     return {
         version: 1,
@@ -58,9 +58,37 @@ export function settle(s, now) {
         remainder: units % 1000
     };
 }
+export function quote(u, level, balance, quantity) {
+    const limit = Math.min(u.max - level, quantity);
+    let cost = 0n, count = 0;
+    while(count < limit){
+        const next = cost + price(u, level + count);
+        if (quantity === Infinity && count && next > balance) break;
+        cost = next;
+        count++;
+    }
+    return {
+        count,
+        cost
+    };
+}
 export function apply(s, action, now) {
     const current = settle(s, now);
     if (action.kind === 'claim') return current;
+    if (action.kind === 'batch') {
+        let result = current;
+        for (const step of action.steps){
+            if (step.kind === 'serve') result = apply(result, step, now);
+            else {
+                if ((result.levels[step.item] ?? 0) !== step.level) throw Error('level_changed');
+                for(let n = 0; n < step.count; n++)result = apply(result, {
+                    kind: 'buy',
+                    item: step.item
+                }, now);
+            }
+        }
+        return result;
+    }
     if (action.kind === 'serve') {
         if (!Number.isInteger(action.count) || action.count < 1 || action.count > rules.maxBatch) throw Error('invalid_count');
         return earn(current, BigInt(action.count * rates(current).tap));
